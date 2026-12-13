@@ -1,4 +1,4 @@
-/* Sena — AIDD. Small, dependency-free page behaviour. */
+/* Sena. Small, dependency-free page behaviour. */
 (() => {
   "use strict";
 
@@ -261,6 +261,63 @@
         const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
         card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
         card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      });
+    });
+  }
+
+  /* Page-entry curtain: a white sheet with the name, then it lifts. */
+  if (!reduceMotion) {
+    const curtain = document.createElement("div");
+    curtain.className = "page-curtain";
+    curtain.setAttribute("aria-hidden", "true");
+    curtain.textContent = "Sena.";
+    document.body.append(curtain);
+    window.setTimeout(() => curtain.remove(), 1800);
+  }
+
+  /* Inverted sections wipe in; without an observer they simply show. */
+  const invertSections = document.querySelectorAll(".section-invert");
+  if (invertSections.length) {
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      const invertObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-inview");
+            invertObserver.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.08 }
+      );
+      invertSections.forEach((section) => invertObserver.observe(section));
+    } else {
+      invertSections.forEach((section) => section.classList.add("is-inview"));
+    }
+  }
+
+  /* Hero light follows the pointer a little. */
+  const hero = document.querySelector(".hero");
+  if (hero && !reduceMotion && finePointer) {
+    hero.addEventListener("pointermove", (event) => {
+      const rect = hero.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      hero.style.setProperty("--px", x.toFixed(3));
+      hero.style.setProperty("--py", y.toFixed(3));
+    });
+  }
+
+  /* Buttons lean toward the pointer, then settle back. */
+  if (!reduceMotion && finePointer) {
+    document.querySelectorAll(".btn, .header-cta").forEach((button) => {
+      button.addEventListener("pointermove", (event) => {
+        const rect = button.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        button.style.transform = `translate(${(x * 8).toFixed(1)}px, ${(y * 6 - 3).toFixed(1)}px)`;
+      });
+      button.addEventListener("pointerleave", () => {
+        button.style.transform = "";
       });
     });
   }

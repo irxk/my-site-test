@@ -4,7 +4,7 @@ Sena（Funakoshi Sena）の個人サイト。AI駆動型開発をテーマにし
 
 - 本番URL: <https://senaf.me>
 - 対応言語: 日本語（`ja/`）と英語（`en/`）のみ
-- デザイン: モノクロのエディトリアル。Space Grotesk / IBM Plex Mono / Noto Sans JP
+- デザイン: グラファイトのモノクロ（黒 #0A0A0B / 白 #F4F4F2 / 灰 #A1A1AA）。Inter Tight / Noto Sans JP、等幅は数値のみ
 - ページ: Home / About / Services / Stack / Contact（各JA・EN）
 
 ## 構成
@@ -67,11 +67,11 @@ python -m http.server 8000
 
 ### アセットのバージョン
 
-ブラウザキャッシュ対策として、HTML内の `styles.css` と `script.js` に `?v=30` を付けています。更新時は全HTMLのクエリを上げてください。
+ブラウザキャッシュ対策として、HTML内の `styles.css` と `script.js` に `?v=31` を付けています。更新時は全HTMLのクエリを上げてください。
 
 ```powershell
 Get-ChildItem ja,en -Filter *.html | ForEach-Object {
-  (Get-Content $_.FullName -Raw) -replace '\?v=30', '?v=31' |
+  (Get-Content $_.FullName -Raw) -replace '\?v=31', '?v=31' |
     Set-Content $_.FullName -NoNewline -Encoding utf8
 }
 ```
